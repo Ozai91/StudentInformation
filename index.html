@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Information</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+  </head>
+  <body>
+    <div class="container py-5">
+      <div class="text-center mb-4">
+        <h1 class="page-title">Student Information</h1>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mb-4">
+        <button id="btnadd" type="button" class="btn btn-success">
+          Add New
+        </button>
+        <button id="btnedit" class="btn btn-primary">Edit</button>
+        <button id="btnremove" class="btn btn-danger">Remove</button>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h5 card-title mb-3">Student Details</h2>
+          <p class="text-secondary" id="status-text">
+            No data input yet. Click Add New to create a record.
+          </p>
+          <table class="table table-bordered mt-4" id="studentTable">
+            <thead class="table-primary">
+              <tr>
+                <th class="text-center" style="width: 48px">
+                  <input type="checkbox" id="selectAll" />
+                </th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Sex</th>
+                <th>DOB</th>
+                <th>Course</th>
+                <th>Student ID</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="studentModal"
+      tabindex="-1"
+      aria-labelledby="studentModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="studentModalLabel">Student Details</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="student-form" class="row g-3">
+              <div class="col-md-6">
+                <label for="first-name" class="form-label">First name</label>
+                <input
+                  type="text"
+                  id="first-name"
+                  class="form-control"
+                  placeholder="Enter Your First name"
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="last-name" class="form-label">Last name</label>
+                <input
+                  type="text"
+                  id="last-name"
+                  class="form-control"
+                  placeholder="Enter Your Last name"
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="email" class="form-label">Email address</label>
+                <input
+                  type="email"
+                  id="email"
+                  class="form-control"
+                  placeholder="Enter Your Email"
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="phone" class="form-label">Phone number</label>
+                <input
+                  type="tel"
+                  id="phone"
+                  class="form-control"
+                  placeholder="Enter Your Phone Number"
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="course" class="form-label">Course</label>
+                <input
+                  type="text"
+                  id="course"
+                  class="form-control"
+                  placeholder="Enter Your Major"
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="student-id" class="form-label">Student ID</label>
+                <input
+                  type="text"
+                  id="student-id"
+                  class="form-control"
+                  placeholder="Enter Your ID"
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="sex" class="form-label">Sex</label>
+                <select id="sex" class="form-select">
+                  <option value="">Select Sex</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="dob" class="form-label">Date of Birth</label>
+                <input type="date" id="dob" class="form-control" />
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button type="button" class="btn btn-primary" id="btnsave">
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+      $(document).ready(function () {
+        var studentModal = new bootstrap.Modal(
+          document.getElementById("studentModal"),
+        );
+        var editRow = null;
+
+        function resetStudentForm() {
+          $("#student-form")[0].reset();
+        }
+
+        function updateStatusText() {
+          if ($("#studentTable tbody tr").length === 0) {
+            $("#status-text").text(
+              "No data input yet. Click Add New to create a record.",
+            );
+          } else {
+            $("#status-text").text("");
+          }
+        }
+
+        $("#btnadd").on("click", function () {
+          editRow = null;
+          resetStudentForm();
+          $("#studentModalLabel").text("Student Details");
+          $("#btnsave").text("Save");
+          studentModal.show();
+        });
+
+        $("#studentModal #btnsave").click(function () {
+          var studentData = {
+            firstName: $("#first-name").val().trim(),
+            lastName: $("#last-name").val().trim(),
+            email: $("#email").val().trim(),
+            phone: $("#phone").val().trim(),
+            sex: $("#sex").val(),
+            dob: $("#dob").val(),
+            course: $("#course").val().trim(),
+            studentId: $("#student-id").val().trim(),
+          };
+
+          // Optional validation
+          if (
+            studentData.firstName === "" ||
+            studentData.lastName === "" ||
+            studentData.email === "" ||
+            studentData.phone === "" ||
+            studentData.sex === "" ||
+            studentData.dob === "" ||
+            studentData.course === "" ||
+            studentData.studentId === ""
+          ) {
+            Swal.fire({
+              icon: "error",
+              title: "Invalid",
+              text: "please Fill all the Blank.",
+            });
+            return;
+          }
+
+          const nameRegex = /^[A-Za-z\s]+$/;
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,6}$/;
+          const phoneRegex = /^0\d{8,9}$/;
+          const studentIdRegex = /^[1-9]+$/;
+
+          // Validation
+          if (!nameRegex.test(studentData.firstName)) {
+            Swal.fire({
+              icon: "error",
+              title: "Invalid First Name",
+              text: "First Name can only contain letters and spaces.",
+            });
+            return;
+          }
+
+          if (!nameRegex.test(studentData.lastName)) {
+            Swal.fire({
+              icon: "error",
+              title: "Invalid Last Name",
+              text: "Last Name can only contain letters and spaces.",
+            });
+            return;
+          }
+          if (!phoneRegex.test(studentData.phone)) {
+            Swal.fire({
+              icon: "error",
+              title: "Invalid Phone Number",
+              text: "Phone number must start with 0 and be 9-10 digits long.",
+            });
+            return;
+          }
+          if (/^0+$/.test(studentData.phone)) {
+            Swal.fire({
+              icon: "error",
+              title: "Invalid Phone Number",
+              text: "Phone number cannot contain only zeros.",
+            });
+            return;
+          }
+          if (!emailRegex.test(studentData.email)) {
+            Swal.fire({
+              icon: "error",
+              title: "Invalid Email",
+              text: "Please enter a valid email address.",
+            });
+            return;
+          }
+
+          if (!studentIdRegex.test(studentData.studentId)) {
+            Swal.fire({
+              icon: "error",
+              title: "Invalid Student ID",
+              text: "StudentID can only contain numbers.",
+            });
+            return;
+          }
+          let isDuplicate = false;
+
+          $("#studentTable tbody tr").each(function () {
+            // Skip the row currently being edited
+            if (editRow && $(this).is(editRow)) return;
+            const cells = $(this).find("td");
+            const email = cells.eq(3).text().trim();
+            const phone = cells.eq(4).text().trim();
+            const studentId = cells.eq(8).text().trim();
+
+            if (email.toLowerCase() === studentData.email.toLowerCase()) {
+              Swal.fire({
+                icon: "error",
+                title: "Duplicate Email",
+                text: "This email already exists.",
+              });
+              isDuplicate = true;
+              return false;
+            }
+
+            if (phone === studentData.phone) {
+              Swal.fire({
+                icon: "error",
+                title: "Duplicate Phone Number",
+                text: "This phone number already exists.",
+              });
+              isDuplicate = true;
+              return false;
+            }
+
+            if (studentId === studentData.studentId) {
+              Swal.fire({
+                icon: "error",
+                title: "Duplicate Student ID",
+                text: "This Student ID already exists.",
+              });
+              isDuplicate = true;
+              return false;
+            }
+          });
+
+          if (isDuplicate) return;
+
+          if (editRow) {
+            editRow.find("td").eq(1).text(studentData.firstName);
+            editRow.find("td").eq(2).text(studentData.lastName);
+            editRow.find("td").eq(3).text(studentData.email);
+            editRow.find("td").eq(4).text(studentData.phone);
+            editRow.find("td").eq(5).text(studentData.sex);
+            editRow.find("td").eq(6).text(studentData.dob);
+            editRow.find("td").eq(7).text(studentData.course);
+            editRow.find("td").eq(8).text(studentData.studentId);
+          } else {
+            $("#studentTable tbody").append(`
+    <tr>
+        <td class="text-center">
+            <input type="checkbox" class="row-select">
+        </td>
+        <td>${studentData.firstName}</td>
+        <td>${studentData.lastName}</td>
+        <td>${studentData.email}</td>
+        <td>${studentData.phone}</td>
+        <td>${studentData.sex}</td>
+        <td>${studentData.dob}</td> 
+        <td>${studentData.course}</td>
+        <td>${studentData.studentId}</td>
+    </tr>
+    `);
+          }
+
+          $("#first-name").val("");
+          $("#last-name").val("");
+          $("#email").val("");
+          $("#phone").val("");
+          $("#sex").val("");
+          $("#dob").val("");
+          $("#course").val("");
+          $("#student-id").val("");
+
+          editRow = null;
+
+          studentModal.hide();
+          updateStatusText();
+          Swal.fire({
+            icon: "success",
+            title: "Success!",
+            text: "Submission successful!",
+            timer: 2000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+              toast.addEventListener("mouseenter", Swal.stopTimer);
+              toast.addEventListener("mouseleave", Swal.resumeTimer);
+            },
+          });
+        });
+
+        $("#btnedit").click(function () {
+          var selectedRows = $(
+            "#studentTable tbody input.row-select:checked",
+          ).closest("tr");
+
+          if (selectedRows.length === 0) {
+            Swal.fire({
+              icon: "warning",
+              title: "No Selection",
+              text: "Please select one student record to edit.",
+            });
+            return;
+          }
+
+          if (selectedRows.length > 1) {
+            Swal.fire({
+              icon: "warning",
+              title: "Multiple Selection",
+              text: "Please select only one record to edit.",
+            });
+            return;
+          }
+
+          
+
+          editRow = selectedRows.first();
+          var cells = editRow.children("td");
+
+          $("#first-name").val(cells.eq(1).text());
+          $("#last-name").val(cells.eq(2).text());
+          $("#email").val(cells.eq(3).text());
+          $("#phone").val(cells.eq(4).text());
+          $("#sex").val(cells.eq(5).text());
+          $("#dob").val(cells.eq(6).text());
+          $("#course").val(cells.eq(7).text());
+          $("#student-id").val(cells.eq(8).text());
+
+          $("#studentModalLabel").text("Edit Student Details");
+          $("#btnsave").text("Update");
+          
+          studentModal.show();
+        });
+
+        $("#btnremove").click(function () {
+          var selectedRows = $(
+            "#studentTable tbody input.row-select:checked",
+          ).closest("tr");
+
+          if (selectedRows.length === 0) {
+            Swal.fire({
+              icon: "warning",
+              title: "No Selection",
+              text: "Please select at least one record to remove.",
+            });
+            return;
+          }
+          Swal.fire({
+            title: "Remove selected records?",
+            text: "This action cannot be undone.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, remove",
+            cancelButtonText: "Cancel",
+          }).then((result) => {
+            if (result.isConfirmed) {
+              selectedRows.remove();
+              updateStatusText();
+              $("#selectAll").prop("checked", false);
+              Swal.fire({
+                icon: "success",
+                title: "Removed!",
+                text: "Selected record(s) have been removed.",
+              });
+            }
+          });
+        });
+
+        $("#selectAll").on("change", function () {
+          $("#studentTable tbody input.row-select").prop(
+            "checked",
+            this.checked,
+          );
+        });
+
+        $("#studentTable").on("change", "input.row-select", function () {
+          $("#selectAll").prop(
+            "checked",
+            $("#studentTable tbody input.row-select").length ===
+              $("#studentTable tbody input.row-select:checked").length,
+          );
+        });
+      });
+    </script>
+  </body>
+</html>
